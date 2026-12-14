@@ -1,5 +1,41 @@
 # Changelog
 
+## 1.0.3
+
+### Fixed — 支持 DSH 0.3.x
+
+DSH 0.3.0-rc.1 拒绝加载本插件，报 `incompatible-version`，因为 `engines.dsh` 的上界停在
+`<0.3.0-0`：
+
+```
+Plugin dsh-opendesign-limit@1.0.2 is incompatible with dsh 0.3.0-rc.1:
+requirements {"engines.dsh":">=0.2.0-rc.1 <0.2.2-0 || >=0.2.2-rc.1 <0.3.0-0"}
+```
+
+改成：
+
+```json
+"engines.dsh": ">=0.2.2-rc.1 <0.3.0-0 || ^0.3.0-rc.1"
+```
+
+同时删掉 `<0.2.2-0` 那一段——那段从来没有实际验证过，只存在于最初的清单里。保留自
+0.2.2-rc.1 起的支持，新增 0.3.0-rc.1 到 0.3.x（不跨 0.4）。
+
+### 为什么只是改声明
+
+本插件用到的宿主接口在 0.3.0-rc.1 里都还在，没有任何一条 0.2.x → 0.3.x 的升级项触及它们：
+
+| 用途 | 0.3.0-rc.1 上的状态 |
+| --- | --- |
+| `defineTool`、`ctx.tools.register` | `@deepseek-ai/dsh-tools` 0.3.0-rc.1 仍有导出与该方法 |
+| `ctx.connection.fetch.register` | 宿主自身多个插件仍用同一写法 |
+| `credentials` 的 `readRecord` / `modifyRecord` / `deleteRecord` | 签名未变 |
+| `configEditor.configuration()` | 仍在 |
+| `timer` 服务与 `ctx.interval` | 仍在（`cordis-plugin-timer`） |
+| 槽位 `conversation.input.right`、`settings.section`、`settings.section.icon`、`plugins.bundle.config` | 四个都还在 |
+| `window.__ModuleLoader__.load` 客户端加载协议 | 未变，`<包名>/client` 仍是推荐写法 |
+| 客户端 React | 0.3 起为 React 19；本插件只用 `useState/useEffect/useMemo/useRef/useCallback/useSyncExternalStore/createElement`，无已移除 API |
+
 ## 1.0.2
 
 ### Fixed — 插件管理页的卡片缺简介
