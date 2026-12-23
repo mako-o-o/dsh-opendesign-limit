@@ -525,6 +525,8 @@ window.__ModuleLoader__.load({
 		const CSS = [
 			// ── the composer pill ────────────────────────────────────────────
 			'.odg-root{position:relative;display:inline-flex;align-items:center;min-width:0}',
+			'.odg-root,.odg-panel{--odg-tone-ok:#3f8f48;--odg-tone-warn:#b77905;--odg-tone-bad:#d02f35}',
+			'body[data-ds-dark-theme] .odg-root,body[data-ds-dark-theme] .odg-panel{--odg-tone-ok:#6aa24f;--odg-tone-warn:#d9a441;--odg-tone-bad:#e56767}',
 			'.odg-pill{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;flex:none;appearance:none;margin:0;'
 				+ 'border:1px solid var(--dsw-alias-border-l1);border-radius:999px;background:transparent;'
 				+ 'color:var(--dsw-alias-label-secondary);font:inherit;font-size:12px;line-height:1;white-space:nowrap;'
@@ -540,33 +542,63 @@ window.__ModuleLoader__.load({
 			'.odg-pill[data-busy="true"] .odg-dot{animation:odg-blink .5s steps(2,end) 3}',
 
 			// ── popover panel ────────────────────────────────────────────────
-			'.odg-panel{position:absolute;right:0;bottom:calc(100% + 10px);z-index:60;display:flex;flex-direction:column;gap:11px;'
-				+ 'width:332px;max-height:min(74vh,560px);overflow-y:auto;overscroll-behavior:contain;padding:13px 14px 11px;'
-				+ 'border:1px solid var(--dsw-alias-border-l2);border-radius:12px;background:var(--dsw-alias-bg-overlay);'
-				+ 'box-shadow:0 16px 40px -14px rgba(0,0,0,.42),0 4px 12px -6px rgba(0,0,0,.28);'
-				+ 'color:var(--dsw-alias-label-primary);font:inherit;font-size:12.5px;line-height:1.55;text-align:left;'
+			// Self-contained palette so the panel keeps a dark, low-glare surface
+			// in dark themes (DSH's bg-overlay is a mid grey) and a clean white
+			// card in light themes. Ring geometry follows the quota-inspired
+			// reference: a quiet near-black card, muted meta, one green ring.
+			'.odg-panel{'
+				+ '--odg-surface:#ffffff;--odg-ink:#15171a;--odg-ink-2:#3f4650;--odg-muted:#6b7280;--odg-faint:#8b93a0;'
+				+ '--odg-line:rgba(15,23,42,.08);--odg-line-strong:rgba(15,23,42,.12);--odg-surface-soft:#f3f4f6;'
+				+ '--odg-track:rgba(15,23,42,.10);--odg-ring-track:rgba(15,23,42,.12);'
+				+ '--odg-button-bg:#f1f3f5;--odg-button-hover:#e6e9ed;--odg-focus:#2563eb;'
+				+ 'position:absolute;right:0;bottom:calc(100% + 10px);z-index:60;display:flex;flex-direction:column;gap:0;'
+				+ 'box-sizing:border-box;width:336px;max-height:min(74vh,560px);overflow-y:auto;overscroll-behavior:contain;padding:15px 16px 12px;'
+				+ 'border:1px solid var(--odg-line);border-radius:16px;background:var(--odg-surface);'
+				+ 'box-shadow:0 18px 44px -16px rgba(15,23,42,.28),0 4px 12px -6px rgba(15,23,42,.12);'
+				+ 'color:var(--odg-ink);font:inherit;font-size:12.5px;line-height:1.55;text-align:left;'
 				+ 'cursor:default;scrollbar-width:thin;animation:odg-pop .18s ease}',
+			'body[data-ds-dark-theme] .odg-panel{'
+				+ '--odg-surface:#16171b;--odg-ink:#f4f4f6;--odg-ink-2:#c9cad1;--odg-muted:#8f9199;--odg-faint:#72747d;'
+				+ '--odg-line:rgba(255,255,255,.065);--odg-line-strong:rgba(255,255,255,.11);--odg-surface-soft:#202127;'
+				+ '--odg-track:rgba(255,255,255,.14);--odg-ring-track:rgba(255,255,255,.14);'
+				+ '--odg-button-bg:#202127;--odg-button-hover:#2a2c32;--odg-focus:#7aa2ff;'
+				+ 'box-shadow:0 24px 56px -20px rgba(0,0,0,.78),0 6px 16px -8px rgba(0,0,0,.55)}',
 			'.odg-panel::-webkit-scrollbar{width:8px}',
-			'.odg-panel::-webkit-scrollbar-thumb{background:var(--dsw-alias-border-l2);border-radius:4px;border:2px solid transparent;background-clip:content-box}',
-			'.odg-panel-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}',
-			'.odg-panel-title{font-size:13px;font-weight:600;white-space:nowrap}',
-			'.odg-stamp{font-size:11px;color:var(--dsw-alias-label-secondary);font-variant-numeric:tabular-nums;white-space:nowrap}',
-			'.odg-notice{margin:0;font-size:11.5px;line-height:1.5;color:var(--dsw-alias-state-warn-primary)}',
+			'.odg-panel::-webkit-scrollbar-thumb{background:var(--odg-track);border-radius:4px;border:2px solid var(--odg-surface);background-clip:content-box}',
+			'.odg-panel-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding-bottom:13px}',
+			'.odg-panel-title{font-size:12.5px;font-weight:500;letter-spacing:.01em;color:var(--odg-muted);white-space:nowrap}',
+			'.odg-stamp{font-size:11px;color:var(--odg-muted);font-variant-numeric:tabular-nums;white-space:nowrap}',
+			'.odg-notice{margin:0 0 10px;font-size:11.5px;line-height:1.5;color:var(--dsw-alias-state-warn-primary)}',
 			'.odg-notice[data-error="true"]{color:var(--dsw-alias-state-error-primary)}',
-			'.odg-rows{display:flex;flex-direction:column;gap:12px}',
-			'.odg-row-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:12px}',
-			'.odg-row-name{font-weight:500;white-space:nowrap}',
-			'.odg-row-value{font-variant-numeric:tabular-nums;font-weight:600;color:var(--odg-tone,var(--dsw-alias-label-primary))}',
-			'.odg-bar{position:relative;height:5px;border-radius:99px;background:var(--dsw-alias-bg-layer-2);overflow:hidden;margin:6px 0 5px}',
-			'.odg-bar-fill{position:absolute;inset:0 auto 0 0;border-radius:99px;background:var(--odg-tone,#3b82f6);transition:width .7s cubic-bezier(.16,1,.3,1)}',
-			'.odg-row-meta{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:11px;'
-				+ 'color:var(--dsw-alias-label-secondary);font-variant-numeric:tabular-nums}',
-			'.odg-row-meta > span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
-			'.odg-wallet{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding-top:10px;'
-				+ 'border-top:1px solid var(--dsw-alias-border-l1);font-size:12px;color:var(--dsw-alias-label-secondary)}',
-			'.odg-wallet b{color:var(--dsw-alias-label-primary);font-weight:600;font-variant-numeric:tabular-nums}',
-			'.odg-panel-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:9px;'
-				+ 'border-top:1px solid var(--dsw-alias-border-l1)}',
+			'.odg-rows{display:flex;flex-direction:column;gap:15px}',
+			'.odg-quota{display:flex;flex-direction:column;gap:3px}',
+			'.odg-quota-head{display:flex;align-items:center;justify-content:space-between;gap:10px}',
+			'.odg-quota-name{font-size:13px;font-weight:600;color:var(--odg-ink);white-space:nowrap}',
+			'.odg-quota-side{display:flex;align-items:center;gap:7px;flex:none}',
+			'.odg-quota-value{font-size:12px;font-weight:500;color:var(--odg-muted);font-variant-numeric:tabular-nums;white-space:nowrap}',
+			'.odg-ring{width:17px;height:17px;flex:none;display:block;overflow:visible;color:var(--odg-tone,var(--odg-tone-ok))}',
+			'.odg-ring-track{fill:none;stroke:var(--odg-ring-track);stroke-width:2}',
+			'.odg-ring-value{fill:none;stroke:currentColor;stroke-width:2;transition:stroke-dasharray .7s cubic-bezier(.16,1,.3,1)}',
+			'.odg-quota-meta{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:11px;line-height:1.5;'
+				+ 'color:var(--odg-muted);font-variant-numeric:tabular-nums}',
+			'.odg-quota-meta > span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+			'.odg-facts{display:flex;flex-direction:column;gap:7px;margin-top:15px;padding-top:13px;border-top:1px solid var(--odg-line)}',
+			'.odg-fact{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;line-height:1.5;color:var(--odg-muted)}',
+			'.odg-fact b{color:var(--odg-ink);font-weight:600;font-variant-numeric:tabular-nums}',
+			'.odg-badge{display:inline-flex;align-items:center;font-size:10.5px;letter-spacing:.01em;'
+				+ 'color:var(--odg-ink-2);border:1px solid var(--odg-line-strong);background:var(--odg-surface-soft);'
+				+ 'padding:2px 7px;border-radius:6px;white-space:nowrap;font-weight:500;font-variant-numeric:tabular-nums}',
+			'.odg-panel-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:14px;padding-top:12px;'
+				+ 'border-top:1px solid var(--odg-line)}',
+			'.odg-panel-foot .odg-stamp{color:var(--odg-faint)}',
+			'.odg-refresh{display:inline-flex;align-items:center;justify-content:center;height:27px;padding:0 12px;'
+				+ 'appearance:none;border:1px solid var(--odg-line-strong);border-radius:8px;'
+				+ 'background:var(--odg-button-bg);color:var(--odg-ink);font:inherit;font-size:12px;font-weight:500;line-height:1;'
+				+ 'cursor:pointer;transition:background-color .14s ease,border-color .14s ease,color .14s ease}',
+			'.odg-refresh:hover:not(:disabled){background:var(--odg-button-hover);color:var(--odg-ink)}',
+			'.odg-refresh:active:not(:disabled){transform:translateY(.5px)}',
+			'.odg-refresh:disabled{opacity:.5;cursor:default}',
+			'.odg-refresh:focus-visible{outline:2px solid var(--odg-focus);outline-offset:2px}',
 			'.odg-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:27px;padding:0 11px;'
 				+ 'appearance:none;border:1px solid var(--dsw-alias-border-l2);border-radius:7px;'
 				+ 'background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary);'
@@ -669,8 +701,8 @@ window.__ModuleLoader__.load({
 
 			'@keyframes odg-blink{50%{opacity:.25}}',
 			'@keyframes odg-pop{from{opacity:0;transform:translateY(-5px) scale(.99)}to{opacity:1;transform:none}}',
-			'@media (max-width:720px){.odg-panel{width:min(332px,calc(100vw - 24px))}}',
-			'@media (prefers-reduced-motion:reduce){.odg-panel{animation:none}.odg-bar-fill{transition-duration:.001ms}}',
+			'@media (max-width:720px){.odg-panel{width:min(336px,calc(100vw - 24px))}}',
+			'@media (prefers-reduced-motion:reduce){.odg-panel{animation:none}.odg-ring-value{transition-duration:.001ms}}',
 
 		].join('') + STUDIO_CSS
 
@@ -777,16 +809,16 @@ window.__ModuleLoader__.load({
 
 		/**
 		 * Colour for one remaining percentage, expressed in remaining terms so it
-		 * matches the bar it paints: a bar that is nearly empty is the alarming
-		 * state, and colouring by consumed share would turn a 95%-used window into
-		 * full-length red while the number beside it said 5%.
+		 * matches the ring it paints: a ring that is nearly empty is the alarming
+		 * state, and colouring by consumed share would turn a 95%-used window red
+		 * while the number beside it said 5%.
 		 * @param {number} remaining 0..100
 		 * @returns {string}
 		 */
 		function barColor(remaining) {
-			if (remaining <= STOP_AT) return '#e5484d'
-			if (remaining <= WARN_AT) return '#e5a00d'
-			return '#3b82f6'
+			if (remaining <= STOP_AT) return 'var(--odg-tone-bad)'
+			if (remaining <= WARN_AT) return 'var(--odg-tone-warn)'
+			return 'var(--odg-tone-ok)'
 		}
 
 		/**
@@ -1142,20 +1174,32 @@ window.__ModuleLoader__.load({
 		// ═══════════════════════════════════════════════════════════════════
 
 		/**
-		 * A horizontal bar whose width is literally the reading's percentage.
-		 * @param {{ percent: number, tone: string, label: string, className?: string }} props
+		 * A small ring whose arc length is the remaining percentage: the one
+		 * quota figure that reads the same at 17px as at a glance.
+		 * @param {{ percent: number, tone: string, label: string }} props
 		 */
-		function Bar(props) {
+		function Ring(props) {
 			const percent = Math.max(0, Math.min(100, Number(props.percent)))
 			return h(
-				'div',
+				'svg',
 				{
-					className: props.className === undefined ? 'odg-bar' : `odg-bar ${props.className}`,
+					className: 'odg-ring',
+					viewBox: '0 0 18 18',
 					style: { '--odg-tone': props.tone },
 					role: 'img',
 					'aria-label': props.label,
 				},
-				h('div', { className: 'odg-bar-fill', style: { width: `${percent}%` } }),
+				h('circle', { className: 'odg-ring-track', cx: '9', cy: '9', r: '7' }),
+				h('circle', {
+					className: 'odg-ring-value',
+					cx: '9',
+					cy: '9',
+					r: '7',
+					pathLength: 100,
+					strokeDasharray: `${percent} 100`,
+					strokeLinecap: percent > 0 ? 'round' : 'butt',
+					transform: 'rotate(-90 9 9)',
+				}),
 			)
 		}
 
@@ -1472,46 +1516,56 @@ window.__ModuleLoader__.load({
 									const countdown = resetCountdown(window.resetAt, t)
 									return h(
 										'div',
-										{ key: `${window.key}-${index}`, style: { '--odg-tone': tone2 } },
+										{ key: `${window.key}-${index}`, className: 'odg-quota' },
 										h(
 											'div',
-											{ className: 'odg-row-head' },
-											h('span', { className: 'odg-row-name' }, name),
-											h('span', { className: 'odg-row-value' }, `${t('remainingShort')} ${remaining}%`),
+											{ className: 'odg-quota-head' },
+											h('span', { className: 'odg-quota-name' }, name),
+											h(
+												'span',
+												{ className: 'odg-quota-side' },
+												h('span', { className: 'odg-quota-value' }, `${t('remainingShort')} ${remaining}%`),
+												h(Ring, {
+													percent: remaining,
+													tone: tone2,
+													label: `${name} ${t('windowQuotaLabel')} ${remaining}%`,
+												}),
+											),
 										),
-										h(Bar, {
-											percent: remaining,
-											tone: tone2,
-											label: `${name} ${t('windowQuotaLabel')} ${remaining}%`,
-										}),
 										h(
 											'div',
-											{ className: 'odg-row-meta' },
+											{ className: 'odg-quota-meta' },
 											h('span', null, left !== null && limit !== null ? `${t('remainingShort')} ${left} / ${limit}` : ''),
 											h('span', null, countdown),
 										),
 									)
 								}),
 							),
-							wallet !== null
+							wallet !== null || channelLabel !== null
 								? h(
 										'div',
-										{ className: 'odg-wallet' },
-										h('span', null, t('wallet')),
-										h('b', null, wallet),
+										{ className: 'odg-facts' },
+										wallet !== null
+											? h(
+													'div',
+													{ className: 'odg-fact' },
+													h('span', null, t('wallet')),
+													h('b', null, wallet),
+												)
+											: null,
+										// Which credential answered. A reader comparing this panel with
+										// the console needs to know whether the numbers came from the
+										// local controlKey or from the harvested browser session.
+										channelLabel === null
+											? null
+											: h(
+													'div',
+													{ className: 'odg-fact' },
+													h('span', null, t('fieldSourceBadge')),
+													h('span', { className: 'odg-badge' }, channelLabel),
+												),
 									)
 								: null,
-							// Which credential answered. A reader comparing this panel with
-							// the console needs to know whether the numbers came from the
-							// local controlKey or from the harvested browser session.
-							channelLabel === null
-								? null
-								: h(
-										'div',
-										{ className: 'odg-wallet' },
-										h('span', null, t('fieldSourceBadge')),
-										h('span', { className: 'odg-badge' }, channelLabel),
-									),
 							h(
 								'div',
 								{ className: 'odg-panel-foot' },
@@ -1530,7 +1584,7 @@ window.__ModuleLoader__.load({
 									'button',
 									{
 										type: 'button',
-										className: 'odg-btn',
+										className: 'odg-refresh',
 										disabled: busy,
 										title: t('refreshHint'),
 										onClick: () => {
