@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.0.4
+
+### Docs — DSH Desktop 支持说明
+
+DSH Desktop（Electron 壳，页面在 `dsh-app://app/`）同样可以运行本插件：桌面壳把
+`/api/opendesign-limit/*` 的请求转发给已认证的 Host，`connection.fetch.register`
+注册的路由与载体无关；浏览器通道的登录态存在共享的 `credentials` 记录里，
+Web 上登录过的 cookie 在桌面端直接可用。本次只补了 README 的安装说明，没有改代码。
+
+已在 DSH Desktop 0.3.0-rc.4（Windows）上验证：额度胶囊、宿主路由与登录态读取正常。
+
 ## 1.0.3
 
 ### Fixed — 支持 DSH 0.3.x

@@ -239,6 +239,8 @@ cmd /c mklink /J "%USERPROFILE%\.dsh\profiles\<profile>\node_modules\dsh-opendes
 
 重启 DSH 生效。
 
+**DSH Desktop（桌面端）**：同样支持，装进 `desktop` profile 即可（桌面端插件页里填包名，或用桌面端自带的 dsh 命令执行 `dsh plugin --profile desktop add dsh-opendesign-limit`）。桌面端的页面跑在 `dsh-app://app/` 下，客户端对 `/api/opendesign-limit/*` 的相对 `fetch` 会由桌面壳转发给已认证的 Host；宿主用 `connection.fetch.register` 注册的路由是载体无关的。浏览器通道的登录态存在共享的 `credentials` 里（`dsh-opendesign-limit/browser-session`），Web 上登录过的 cookie 在桌面端直接可用；交互登录仍由宿主打开临时 Chrome 窗口完成。
+
 ---
 
 ## License
