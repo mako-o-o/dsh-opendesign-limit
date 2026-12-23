@@ -358,11 +358,29 @@ export async function probeCookie(input) {
         echo(usage.raw),
       )
     }
+    // Subscription period end and the credits→dollar rate live in the summary,
+    // which the cookie route can read (verified in the header table). Fetch it
+    // best-effort: a refusal only hides those extras, never the windows.
+    const summary = await getJson(
+      input.fetchImpl,
+      `${apiUrl}/api/v1/billing/summary`,
+      consoleHeaders(cookie, workspaceId),
+      timeoutMs,
+      input.signal,
+    )
+    const facts = summary.ok ? parseBillingSummary(summary.body) : null
     return {
       ok: true,
       workspaceId,
       endpoint: 'coding-plan-usage',
-      snapshot: { amount: null, tier: windows.tier, windows: windows.windows, note: undefined },
+      snapshot: {
+        amount: null,
+        tier: windows.tier ?? facts?.tier ?? null,
+        windows: windows.windows,
+        creditsPerUsd: facts?.creditsPerUsd ?? null,
+        periodEnd: facts?.periodEnd ?? null,
+        note: undefined,
+      },
       status: COOKIE_STATUS.OK,
       message: null,
       raw: null,

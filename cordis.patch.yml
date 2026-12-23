@@ -20,6 +20,9 @@
         # Layout: `compact` (A, the small pill) or `studio` (B, the wide
         # instrument panel). B-only presentation settings follow.
         layout: compact
+        # Compact layout amount unit: false = dollars via creditsPerUsd,
+        # true = the raw credits sent by the API.
+        showCredits: false
         studioSparkline: true
         studioMeta: true
         studioHeroShortest: true

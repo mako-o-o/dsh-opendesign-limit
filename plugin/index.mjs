@@ -132,6 +132,8 @@ export const Config = Schema.object({
   // ── appearance ───────────────────────────────────────────────────────────
   /** Which component tree to render: `compact` (A) or `studio` (B). */
   layout: volatileField(Schema.string().default(DEFAULT_LAYOUT)),
+  /** Compact layout: show the window amounts in credits instead of dollars. */
+  showCredits: volatileField(Schema.boolean().default(false)),
   /** Studio-only: draw the hero sparkline from real readings. */
   studioSparkline: volatileField(Schema.boolean().default(true)),
   /** Studio-only: show the compact metadata strip and its endpoint disclosure. */
@@ -243,6 +245,7 @@ export function apply(ctx, config) {
     return {
       layout,
       layouts: [...LAYOUTS],
+      showCredits: cfg('showCredits') === true,
       studioSparkline: cfg('studioSparkline') !== false,
       studioMeta: cfg('studioMeta') !== false,
       studioHeroShortest: cfg('studioHeroShortest') !== false,

@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.0.6
+
+### Added — 紧凑面板的额度金额单位开关与顶部套餐信息
+
+- 新增配置项 `showCredits`（默认 `false`，仅在布局 A 显示）：开启后，5 小时 / 7 天额度下方的金额直接显示接口的 credits，例如 `剩 48,600 / 50,000 credits`；关闭时仍按 `creditsPerUsd` 折算成美元。
+- 设置页会在保存时只写入当前布局可见的开关；切到布局 B 时该开关隐藏且不会被保存。
+- 钱包余额仍来自 `balanceUsd`，始终以美元显示，不受该开关影响。
+- 紧凑面板顶部新增套餐与订阅到期时间（`codingPlan.tier` / `membershipTier`、`subscriptionCurrentPeriodEnd`，按读者本地时区显示），不显示订阅开始时间。
+- 浏览器通道的 `coding-plan-usage` 路径也补拉 `billing/summary`，让上面的到期时间与 `creditsPerUsd` 在该通道同样可用；摘要失败不影响额度窗口读取。
+
 ## 1.0.5
 
 ### Changed — 紧凑面板（layout A）重做视觉，修复暗色主题下发灰

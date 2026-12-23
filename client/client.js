@@ -133,9 +133,22 @@ window.__ModuleLoader__.load({
 			{ name: 'studioHeroShortest', label: 'fieldStudioHeroShortest', hint: 'fieldStudioHeroShortestHint', kind: 'check' },
 		]
 
+		/**
+		 * Compact-only presentation settings.
+		 *
+		 * Layout B never prints dollar figures, so the window-amount unit switch
+		 * belongs to A alone. Keeping it out of FORM_FIELDS also keeps the save
+		 * path from touching a control that is not on screen in B.
+		 */
+		const COMPACT_FIELDS = [
+			{ name: 'showCredits', label: 'fieldShowCredits', hint: 'fieldShowCreditsHint', kind: 'check', defaultValue: false },
+		]
+
 		const en = {
 			pillTitle: 'OpenDesign quota',
 			panelTitle: 'OpenDesign quota',
+			planLabel: 'Plan',
+			subscriptionEnds: 'Subscription ends',
 			windowQuotaFormat: '{name} quota',
 			windowQuotaLabel: 'quota remaining',
 			remaining: 'remaining',
@@ -173,6 +186,9 @@ window.__ModuleLoader__.load({
 			fieldCooldownHint: 'How long a failed read suppresses automatic retries.',
 			fieldTimeout: 'Request timeout (ms)',
 			fieldTimeoutHint: 'Per-request limit for each control-plane call.',
+			fieldShowCredits: 'Show quota amounts in credits',
+			fieldShowCreditsHint: 'Off: convert creditsPerUsd to dollars. On: raw credits (e.g. 40,020 / 50,000 credits). Wallet stays in dollars.',
+			unitCredits: 'credits',
 			save: 'Save',
 			saving: 'Saving…',
 			saved: 'Saved.',
@@ -256,6 +272,8 @@ window.__ModuleLoader__.load({
 		const zh = {
 			pillTitle: 'OpenDesign 额度',
 			panelTitle: 'OpenDesign 额度',
+			planLabel: '套餐',
+			subscriptionEnds: '订阅到期',
 			windowQuotaFormat: '{name}额度',
 			windowQuotaLabel: '额度剩余百分比',
 			remaining: '剩余',
@@ -293,6 +311,9 @@ window.__ModuleLoader__.load({
 			fieldCooldownHint: '一次读取失败后，自动重试被抑制的时长。',
 			fieldTimeout: '请求超时（毫秒）',
 			fieldTimeoutHint: '每次控制面调用的超时上限。',
+			fieldShowCredits: '额度金额显示为 credits',
+			fieldShowCreditsHint: '关：按 creditsPerUsd 折算成美元；开：直接显示 credits（如 40,020 / 50,000 credits）。钱包余额仍显示美元。',
+			unitCredits: 'credits',
 			save: '保存',
 			saving: '保存中…',
 			saved: '已保存。',
@@ -568,6 +589,11 @@ window.__ModuleLoader__.load({
 			'.odg-panel-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding-bottom:13px}',
 			'.odg-panel-title{font-size:12.5px;font-weight:500;letter-spacing:.01em;color:var(--odg-muted);white-space:nowrap}',
 			'.odg-stamp{font-size:11px;color:var(--odg-muted);font-variant-numeric:tabular-nums;white-space:nowrap}',
+			'.odg-sub{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:-7px 0 13px;font-size:11px;line-height:1.5;color:var(--odg-muted);font-variant-numeric:tabular-nums}',
+			'.odg-sub > span{display:inline-flex;align-items:baseline;gap:5px;white-space:nowrap;min-width:0}',
+			'.odg-sub b{color:var(--odg-ink);font-weight:600;font-size:11.5px;letter-spacing:.02em}',
+			'.odg-sub-expiry{margin-left:auto}',
+			'.odg-sub-expiry b{color:var(--odg-ink-2);font-weight:500;letter-spacing:0}',
 			'.odg-notice{margin:0 0 10px;font-size:11.5px;line-height:1.5;color:var(--dsw-alias-state-warn-primary)}',
 			'.odg-notice[data-error="true"]{color:var(--dsw-alias-state-error-primary)}',
 			'.odg-rows{display:flex;flex-direction:column;gap:15px}',
@@ -780,6 +806,26 @@ window.__ModuleLoader__.load({
 		}
 
 		/**
+		 * Subscription period end in the reader's own locale, with its time.
+		 * Returns null for a missing or unparseable value so the caller can
+		 * omit the row instead of printing a raw ISO timestamp.
+		 * @param {unknown} value
+		 * @returns {string | null}
+		 */
+		function subscriptionEndText(value) {
+			if (typeof value !== 'string' || value === '') return null
+			const at = Date.parse(value)
+			if (!Number.isFinite(at)) return null
+			return new Date(at).toLocaleString(undefined, {
+				year: 'numeric',
+				month: '2-digit',
+				day: '2-digit',
+				hour: '2-digit',
+				minute: '2-digit',
+			})
+		}
+
+		/**
 		 * Coarse countdown to a reset, which is what a quota bar needs.
 		 *
 		 * Every string goes through the locale dictionary, so the countdown in the
@@ -822,13 +868,18 @@ window.__ModuleLoader__.load({
 		}
 
 		/**
-		 * Money for a credits figure.
+		 * A quota amount in the unit the panel is showing.
+		 *
+		 * `showCredits` skips the rate entirely: the API sends credits, so the
+		 * vendor's own numbers survive even when `billing/summary` is unavailable.
 		 * @param {number | null} credits
 		 * @param {number} creditsPerUsd
+		 * @param {boolean} [showCredits]
 		 * @returns {string | null}
 		 */
-		function usd(credits, creditsPerUsd) {
+		function formatQuotaAmount(credits, creditsPerUsd, showCredits = false) {
 			if (typeof credits !== 'number' || !Number.isFinite(credits)) return null
+			if (showCredits) return credits.toLocaleString('en-US', { maximumFractionDigits: 2 })
 			if (!(creditsPerUsd > 0)) return null
 			return `$${(credits / creditsPerUsd).toFixed(2)}`
 		}
@@ -1452,10 +1503,18 @@ window.__ModuleLoader__.load({
 
 			const worst = measured.reduce((low, window) => Math.min(low, window.remainingPct), 100)
 			const tone = barColor(worst)
+			const showCredits = snapshot !== null && typeof snapshot === 'object' && snapshot.showCredits === true
 			const wallet = state !== undefined && state !== null && state.result !== null
 				&& typeof state.result.amount === 'number'
 				? `$${state.result.amount.toFixed(2)}`
 				: null
+			const result = state !== undefined && state !== null && state.result !== null && state.result !== undefined
+				? state.result
+				: null
+			const tier = result !== null && typeof result.tier === 'string' && result.tier.trim() !== ''
+				? result.tier.trim().toUpperCase()
+				: null
+			const subscriptionEnd = result !== null ? subscriptionEndText(result.periodEnd) : null
 
 			/** 样式 A：紧凑胶囊 + 明细面板。 */
 			function renderCompact() {
@@ -1499,6 +1558,28 @@ window.__ModuleLoader__.load({
 									`${t('readAt')} ${ago(state !== undefined && state !== null ? state.queriedAt : null, t)}`,
 								),
 							),
+							tier !== null || subscriptionEnd !== null
+								? h(
+										'div',
+										{ className: 'odg-sub' },
+										tier !== null
+											? h(
+													'span',
+													{ className: 'odg-plan' },
+													h('span', null, t('planLabel')),
+													h('b', null, tier),
+												)
+											: null,
+										subscriptionEnd !== null
+											? h(
+													'span',
+													{ className: 'odg-sub-expiry' },
+													h('span', null, t('subscriptionEnds')),
+													h('b', null, subscriptionEnd),
+												)
+											: null,
+									)
+								: null,
 							error !== null ? h('p', { className: 'odg-notice', 'data-error': 'true' }, error) : null,
 							stale ? h('p', { className: 'odg-notice' }, t('stale')) : null,
 							state !== undefined && state !== null && state.status !== 'ok' && state.message !== null
@@ -1510,8 +1591,8 @@ window.__ModuleLoader__.load({
 								measured.map((window, index) => {
 									const remaining = Math.round(window.remainingPct)
 									const tone2 = barColor(remaining)
-									const left = usd(window.remaining, creditsPerUsd)
-									const limit = usd(window.limit, creditsPerUsd)
+									const left = formatQuotaAmount(window.remaining, creditsPerUsd, showCredits)
+									const limit = formatQuotaAmount(window.limit, creditsPerUsd, showCredits)
 									const name = windowName(window.durationSeconds, t)
 									const countdown = resetCountdown(window.resetAt, t)
 									return h(
@@ -1535,7 +1616,13 @@ window.__ModuleLoader__.load({
 										h(
 											'div',
 											{ className: 'odg-quota-meta' },
-											h('span', null, left !== null && limit !== null ? `${t('remainingShort')} ${left} / ${limit}` : ''),
+											h(
+												'span',
+												null,
+												left !== null && limit !== null
+													? `${t('remainingShort')} ${left} / ${limit}${showCredits ? ` ${t('unitCredits')}` : ''}`
+													: '',
+											),
 											h('span', null, countdown),
 										),
 									)
@@ -2081,14 +2168,15 @@ window.__ModuleLoader__.load({
 				 * Store every field that is currently on screen.
 				 *
 				 * The visible set is exactly the parts the user can see — the base
-				 * fields, plus the B-only ones while B is chosen. A hidden field has
-				 * no input element, so mounting a write for it would clear a setting
-				 * the user never looked at.
+				 * fields, plus the A-only amount switch in compact or the B-only
+				 * switches in studio. A hidden field has no input element, so
+				 * mounting a write for it would clear a setting the user never
+				 * looked at.
 				 */
 				function save() {
 					const specs = readField('layout') === 'studio'
 						? [...FORM_FIELDS, ...STUDIO_FIELDS]
-						: [...FORM_FIELDS]
+						: [...FORM_FIELDS, ...COMPACT_FIELDS]
 					void commit(specs.map((spec) => () => {
 						if (spec.kind === 'check') {
 							const node = inputs.current[spec.name]
@@ -2334,7 +2422,9 @@ window.__ModuleLoader__.load({
 										ref: (node) => {
 											inputs.current[spec.name] = node
 										},
-										defaultChecked: readField(spec.name) !== false,
+										defaultChecked: readField(spec.name) === ''
+											? spec.defaultValue !== false
+											: readField(spec.name) !== false,
 										disabled: !writable || busy,
 										onChange: () => {
 											setDirty(true)
@@ -2414,6 +2504,7 @@ window.__ModuleLoader__.load({
 							{ value: 'studio', label: 'layoutStudio', hint: 'layoutStudioNote' },
 						],
 					}),
+					...(readField('layout') === 'studio' ? [] : COMPACT_FIELDS.map((spec) => field(spec))),
 					...FORM_FIELDS.map((spec) => field(spec)),
 					// The B-only settings appear only while B is the chosen layout:
 					// three switches that do nothing in compact would just be noise
@@ -2449,7 +2540,7 @@ window.__ModuleLoader__.load({
 									// Reset covers the whole form, not just the visible half:
 									// the button says "reset to default", and leaving three
 									// off-screen B settings behind would make it a half-truth.
-									void commit([...FORM_FIELDS, ...STUDIO_FIELDS]
+									void commit([...FORM_FIELDS, ...COMPACT_FIELDS, ...STUDIO_FIELDS]
 										.map((spec) => () => scope.unset(spec.name)))
 								},
 							},

@@ -77,6 +77,10 @@ Design Plan 的额度按两档滚动窗口走——5 小时、7 天一档，余�
 
 ![明细面板](docs/layout-a-panel.png)
 
+两个额度窗口下方的金额默认按 `creditsPerUsd` 折算成美元；设置里的 `showCredits` 开关（仅 A 显示）打开后，直接显示接口的 credits（如 `剩 48,600 / 50,000 credits`）。钱包余额来自 `balanceUsd`，始终以美元显示。
+
+面板顶部同时显示套餐档位与订阅到期时间（本地时区，含时分）；订阅开始时间不显示。
+
 **B · 仪表盘**：一屏给出全部窗口，还带一条按真实读数画的走势线——
 
 ![仪表盘面板](docs/layout-b-panel.png)
@@ -202,6 +206,7 @@ cookie 过期后读数转红并要求重新登录；**退出登录**随时清掉
 | `timeoutMs` | `8000` | 每次控制面调用的超时 |
 | `composerPill` | `true` | 输入框胶囊开关（仅显示，不影响读取） |
 | `layout` | `compact` | `compact`（A）/ `studio`（B） |
+| `showCredits` | `false` | A：额度金额显示为 credits（默认按 `creditsPerUsd` 折算为美元） |
 | `studioSparkline` | `true` | B：大数字旁的走势线 |
 | `studioMeta` | `true` | B：元数据行与接口展开 |
 | `studioHeroShortest` | `true` | B：大数字取最短窗口（否则取剩余最少） |
