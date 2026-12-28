@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.0.8
+
+### Changed — 额度胶囊移到搜索下拉框与模型选择器之间
+
+- 紧凑胶囊在 `conversation.input.right` 列表里的 `order` 从 `40` 改为 `1000`。
+  该列表按 `(priority, order)` 升序渲染，并且整体位于宿主
+  `conversation.input.model` 之前；`dsh-free-search` 的搜索下拉框是 `order: 100`，
+  所以新顺序是：搜索下拉框 → 额度胶囊 → 模型选择器。
+- 位置不是随机的，完全由各插件源码里的注册 `order` 决定（同 `order` 时才是
+  注册顺序，也就是插件加载顺序）。
+
 ## 1.0.7
 
 ### Fixed — 支持 DSH 0.4.x

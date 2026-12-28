@@ -2626,12 +2626,16 @@ window.__ModuleLoader__.load({
 				//
 				// The slot name belongs to another plugin (the conversation shell), so
 				// a failure here must not take the settings page down with it.
+				// The list sorts by (priority, order). dsh-free-search's composer
+				// switcher uses order 100; 1000 keeps the quota pill to its right,
+				// while the whole list still renders just before
+				// conversation.input.model.
 				ctx.effect(() => {
 					try {
 						return ctx.slots.inject('conversation.input.right', () => ctx.slots.register({
 							name: 'conversation.input.right',
 							id: 'opendesign-limit-pill',
-							order: 40,
+							order: 1000,
 							locale: LOCALE_NS,
 							inject: (sessionId) => ({ sessionId, directories: directoryAccess, configScope }),
 						}, Pill))
