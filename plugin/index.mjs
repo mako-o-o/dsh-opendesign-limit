@@ -651,7 +651,13 @@ export function apply(ctx, config) {
   // clicked. The tick is deliberately faster than the configured floor and does
   // no work of its own: `mayAutoRefresh` still enforces `minIntervalSec` and the
   // failure cooldown, so raising the setting takes effect without a reload.
-  ctx.inject(['timer'], (cctx) => {
+  // DSH 0.4 moved the official Timer service to the `std:timer` key; 0.2-0.3
+  // still expose it as `timer`. Injecting both keeps the declared range
+  // working on either runtime; only one of them exists on a given host.
+  let periodicRefreshStarted = false
+  const startPeriodicRefresh = (cctx) => {
+    if (periodicRefreshStarted) return
+    periodicRefreshStarted = true
     try {
       cctx.effect(
         () => cctx.interval(() => {
@@ -662,7 +668,9 @@ export function apply(ctx, config) {
     } catch (error) {
       warn(ctx, `periodic refresh skipped: ${errorMessage(error)}`)
     }
-  })
+  }
+  ctx.inject(['std:timer'], (cctx) => startPeriodicRefresh(cctx))
+  ctx.inject(['timer'], (cctx) => startPeriodicRefresh(cctx))
 
   // ── refresh after each turn ──────────────────────────────────────────────
   // `turn/end` is the session-log event a completed turn writes; the shape was

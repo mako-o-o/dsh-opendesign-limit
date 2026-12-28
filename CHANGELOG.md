@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.0.7
+
+### Fixed — 支持 DSH 0.4.x
+
+- `engines.dsh` 从 `>=0.2.2-rc.1 <0.3.0-0 || ^0.3.0-rc.1` 放宽为
+  `>=0.2.2-rc.1 <0.5.0-0`，覆盖 0.4.0-rc.1 及整个 0.4.x；`@deepseek-ai/dsh-tools`
+  的 peer 范围同步放宽。
+- DSH 0.4.0-alpha.2 起 Timer 服务键从 `timer` 迁到 `std:timer`。插件现在同时注册
+  `std:timer` 与 `timer` 两种注入（单次启动保护），0.2.2–0.3.x 与 0.4.x 都能正常
+  启动每 30 秒的自愈刷新。
+- 核对 0.4 升级项：本插件使用的 `defineTool` / `ctx.tools.register`、
+  `connection.fetch.register`、`credentials` 记录 API、`configEditor.configuration()`、
+  客户端 `configForms` / `modelDirectories`、四个槽位与 `__ModuleLoader__` 协议均仍在；
+  除 Timer 服务键外没有其它命中项。
+
 ## 1.0.6
 
 ### Added — 紧凑面板的额度金额单位开关与顶部套餐信息
